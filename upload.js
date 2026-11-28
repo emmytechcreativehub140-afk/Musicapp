@@ -131,7 +131,7 @@ $('submitBtn').addEventListener('click', async () => {
     clearInterval(timer);
     $('uploadFill').style.width = '100%';
     setTimeout(() => {
-      $('successText').textContent = '"' + title + '" by ' + artist + ' is now on MusicApp.';
+      $('successText').textContent = '"' + title + '" by ' + artist + ' is now on SoundBoost.';
       $('success').classList.add('show');
     }, 400);
   } catch (err) {

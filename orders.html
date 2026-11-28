@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <link rel="stylesheet" href="mysongs.css">
+  <style>
+    .chips { display: flex; gap: 8px; margin: 16px 0; overflow-x: auto; }
+    .chip { border: 1px solid #2f2f2f; background: transparent; color: var(--text); padding: 8px 16px; border-radius: 30px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; transition: background 0.3s, color 0.3s, transform 0.25s var(--ease); }
+    .chip:active { transform: scale(0.94); }
+    .chip.active { background: var(--green); color: #000; border-color: var(--green); }
+    .order-form { display: none; background: var(--card); border-radius: 16px; padding: 18px; margin: 14px 0; }
+    .order-form.open { display: block; animation: cardUp 0.5s var(--ease) both; }
+    .order { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px; opacity: 0; animation: slideIn 0.5s var(--ease) forwards; }
+    .order-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .order h4 { font-size: 1rem; }
+    .order small { display: block; color: var(--muted); margin-top: 3px; font-size: 0.78rem; line-height: 1.4; }
+    .amt { color: var(--green); font-weight: 800; white-space: nowrap; }
+    .status { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; margin-top: 8px; }
+    .status.pending { background: rgba(234, 179, 8, 0.18); color: #eab308; }
+    .status.paid { background: rgba(30, 215, 96, 0.18); color: var(--green); }
+    .status.done { background: rgba(255, 255, 255, 0.12); color: #cfcfcf; }
+    .order-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="index.html">&#8592; Home</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="my-wrap">
+    <h1>My <span>Orders</span></h1>
+    <p class="sub" id="who">Only you can see this page.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="statPending">0</b><span>Waiting</span></div>
+      <div class="stat"><b id="statPaid">0</b><span>Paid</span></div>
+      <div class="stat"><b id="statCount">0</b><span>Orders</span></div>
+    </div>
+
+    <button class="btn btn-green btn-big full" id="newBtn" style="margin-top:16px">+ New order</button>
+
+    <div class="order-form" id="orderForm">
+      <label class="field">Customer name
+        <input type="text" id="oName" placeholder="e.g. Tobi Wave">
+      </label>
+      <label class="field">Customer WhatsApp number
+        <input type="tel" id="oContact" placeholder="e.g. 08012345678" inputmode="tel">
+      </label>
+      <label class="field">Package
+        <select id="oPackage"></select>
+      </label>
+      <label class="field">Amount paid or to pay
+        <input type="number" id="oAmount" inputmode="decimal">
+      </label>
+      <label class="field">Song (optional, choose from the songs in SoundBoost)
+        <select id="oSong"></select>
+      </label>
+      <label class="field">Note (optional)
+        <input type="text" id="oNote" placeholder="e.g. paid by transfer, Opay">
+      </label>
+      <p class="error" id="formError"></p>
+      <button class="btn btn-green btn-big full" id="saveBtn">Save order</button>
+    </div>
+
+    <div class="chips" id="chips">
+      <button class="chip active" data-f="all">All</button>
+      <button class="chip" data-f="pending">Pending</button>
+      <button class="chip" data-f="paid">Paid</button>
+      <button class="chip" data-f="done">Done</button>
+    </div>
+
+    <p class="msg" id="msg"></p>
+    <div id="orderList"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="orders.js"></script>
+</body>
+</html>

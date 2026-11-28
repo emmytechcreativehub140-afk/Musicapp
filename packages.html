@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Promote with us - MusicApp</title>
+  <title>Promote with us - SoundBoost</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="upload.css">
   <style>
@@ -42,7 +42,7 @@
 
   <header class="topbar">
     <a class="back" href="index.html">&#8592; Home</a>
-    <div class="logo">Music<span>App</span></div>
+    <div class="logo">Sound<span>Boost</span></div>
   </header>
 
   <main class="pk-wrap">
@@ -60,7 +60,7 @@
       <ol>
         <li>Choose a package and tap Order on WhatsApp.</li>
         <li>Send your song link and agree on payment.</li>
-        <li>After payment, your song goes live on MusicApp.</li>
+        <li>After payment, your song goes live on SoundBoost.</li>
         <li>We share your song link and send you the details.</li>
       </ol>
     </div>
@@ -76,7 +76,7 @@
       {
         name: 'Basic Listing', price: '2,000', period: 'one time', best: false,
         features: [
-          'Your song listed on MusicApp',
+          'Your song listed on SoundBoost',
           'Your own shareable song link',
           'Shared once on our WhatsApp Status'
         ]
@@ -125,7 +125,7 @@
 
     function order(p) {
       var link = document.getElementById('songLink').value.trim();
-      var msg = 'Hello, I want the "' + p.name + '" package (' + CURRENCY + p.price + ' / ' + p.period + ') on MusicApp.';
+      var msg = 'Hello, I want the "' + p.name + '" package (' + CURRENCY + p.price + ' / ' + p.period + ') on SoundBoost.';
       if (link) msg += ' My song link: ' + link;
       window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
     }

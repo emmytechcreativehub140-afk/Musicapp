@@ -126,7 +126,7 @@ async function loadSongs() {
         url: r.audio_url || '',
         source: r.source_url || '',
         cover: r.cover_url || '',
-        featured: !!r.featured,
+                featured: !!r.featured && (!r.featured_until || new Date(r.featured_until) > new Date()),
                 allowDownload: !!r.allow_download,
         fromDb: true
       }));
