@@ -2,10 +2,12 @@ const $ = (id) => document.getElementById(id);
 let parsed = null;     // the link, once it checks out
 let coverBlob = null;  // the cover picture, if one was chosen
 
-// Must be logged in
+// Only the owner can use this page. Everyone else goes to the packages page.
 if (db) {
-  db.auth.getSession().then(({ data }) => {
-    if (!data.session) location.href = 'login.html?next=promote.html';
+  db.auth.getSession().then(async ({ data }) => {
+    if (!data.session) { location.href = 'login.html?next=promote.html'; return; }
+    const r = await db.rpc('is_admin');
+    if (r.data !== true) location.href = 'packages.html';
   });
 }
 

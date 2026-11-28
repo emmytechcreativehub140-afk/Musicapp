@@ -95,7 +95,7 @@ sheet.innerHTML =
   '<button class="sheet-close" id="shClose">&#10005;</button>' +
   '<h3>Promote this song</h3>' +
   '<div class="sh-card"><div class="sh-cover" id="shCover"></div>' +
-  '<div><strong id="shTitle"></strong><small id="shArtist"></small><em>Listen now on MusicApp</em></div></div>' +
+  '<div><strong id="shTitle"></strong><small id="shArtist"></small><em>Listen now on SoundBoost</em></div></div>' +
   '<label class="sh-label">Caption (you can edit it)</label>' +
   '<textarea id="shCaption" rows="3"></textarea>' +
   '<div class="sh-link"><input id="shLink" readonly><button class="sh-small" id="shCopyLink">Copy link</button></div>' +
@@ -444,7 +444,7 @@ on('shX', 'click', () => window.open('https://twitter.com/intent/tweet?text=' + 
 on('shTg', 'click', () => window.open('https://t.me/share/url?url=' + encodeURIComponent($('shLink').value) + '&text=' + encodeURIComponent(captionOnly()), '_blank'));
 on('shMore', 'click', async () => {
   if (navigator.share) {
-    try { await navigator.share({ title: 'MusicApp', text: captionOnly(), url: $('shLink').value }); } catch (e) {}
+    try { await navigator.share({ title: 'SoundBoost', text: captionOnly(), url: $('shLink').value }); } catch (e) {}
   } else {
     copyText(fullText(), 'Caption copied');
   }
@@ -500,7 +500,13 @@ on('loginBtn', 'click', async () => {
   }
 });
 on('uploadBtn', 'click', () => { window.location.href = 'upload.html'; });
-on('promoteBtn', 'click', () => { window.location.href = 'promote.html'; });
+on('promoteBtn', 'click', async () => {
+  let admin = false;
+  if (typeof db !== 'undefined' && db) {
+    try { const r = await db.rpc('is_admin'); admin = r.data === true; } catch (e) {}
+  }
+  window.location.href = admin ? 'promote.html' : 'packages.html';
+});
 on('mySongsBtn', 'click', () => { window.location.href = 'mysongs.html'; });
 on('startBtn', 'click', () => playSong(0));
 
