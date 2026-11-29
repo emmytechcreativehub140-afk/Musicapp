@@ -1,4 +1,16 @@
 const $ = (id) => document.getElementById(id);
+// Only the owner can open this page
+document.documentElement.style.visibility = 'hidden';
+if (!db) {
+  location.href = 'index.html';
+} else {
+  db.auth.getSession().then(async ({ data }) => {
+    if (!data.session) { location.href = 'login.html'; return; }
+    const r = await db.rpc('is_admin');
+    if (r.data !== true) { location.href = 'index.html'; return; }
+    document.documentElement.style.visibility = 'visible';
+  });
+}
 let rows = [];   // one row per artist: name and total plays
 
 function esc(t) {

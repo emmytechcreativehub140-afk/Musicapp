@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New password - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="login.html">&#8592; Login</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="upload-wrap">
+    <section class="upload-card">
+      <h1>Set a new <span>password</span></h1>
+      <p class="sub">Choose a new password for your account.</p>
+
+      <label class="field">New password
+        <input type="password" id="pw1" placeholder="At least 6 characters" autocomplete="new-password">
+      </label>
+
+      <label class="field">Confirm new password
+        <input type="password" id="pw2" placeholder="Type it again" autocomplete="new-password">
+      </label>
+
+      <p class="msg" id="msg"></p>
+
+      <button class="btn btn-green btn-big full" id="saveBtn">Save new password</button>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="reset.js"></script>
+</body>
+</html>

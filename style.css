@@ -300,3 +300,10 @@ body.noscroll { overflow: hidden; }
 .site-foot a { color: var(--muted); text-decoration: none; margin: 0 8px; }
 .site-foot a:hover { color: var(--green); }
 .site-foot p { margin-top: 8px; font-size: 0.72rem; }
+/* ===== Genre filter and empty message ===== */
+.gchips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+.gchips::-webkit-scrollbar { display: none; }
+.gchip { flex-shrink: 0; border: 1px solid #2f2f2f; background: transparent; color: var(--text); padding: 8px 16px; border-radius: 30px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: background 0.3s, color 0.3s, transform 0.25s var(--ease); }
+.gchip:active { transform: scale(0.94); }
+.gchip.active { background: var(--green); color: #000; border-color: var(--green); }
+.empty { text-align: center; color: var(--muted); padding: 24px 10px; width: 100%; }

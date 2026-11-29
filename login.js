@@ -56,3 +56,15 @@ if (db) {
     if (data.session) location.href = next;
   });
 }
+// ===== Forgot password =====
+$('forgot').addEventListener('click', async (e) => {
+  e.preventDefault();
+  if (!db) return showMsg('Add your Supabase keys in config.js first.');
+  const email = $('email').value.trim();
+  if (!email) return showMsg('Type your email above first, then tap Forgot password.');
+  const res = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: new URL('reset.html', location.href).href
+  });
+  if (res.error) return showMsg(res.error.message);
+  showMsg('If this email has an account, a reset link is on its way. Check your spam folder too. No email? Message us on WhatsApp.', true);
+});

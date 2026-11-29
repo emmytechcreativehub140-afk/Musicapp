@@ -1,16 +1,8 @@
-// ===== Sample songs (shown only if the database is empty or not connected) =====
-const sampleSongs = [
-  { id: 1, title: 'Midnight Vibes', artist: 'Dj Kayo', plays: 12400, color: '#1ed760', url: '', cover: '' },
-  { id: 2, title: 'Lagos Nights', artist: 'Tobi Wave', plays: 9800, color: '#ff7a18', url: '', cover: '' },
-  { id: 3, title: 'Golden Hour', artist: 'Ada Sings', plays: 15200, color: '#a855f7', url: '', cover: '' },
-  { id: 4, title: 'Street Anthem', artist: 'Young Zed', plays: 7300, color: '#3b82f6', url: '', cover: '' },
-  { id: 5, title: 'Calm Down Slow', artist: 'Mimi B', plays: 11100, color: '#ec4899', url: '', cover: '' },
-  { id: 6, title: 'Afro Fire', artist: 'Dj Kayo', plays: 20500, color: '#eab308', url: '', cover: '' }
-];
+// ===== SoundBoost: home page =====
 const artistColors = ['#1ed760', '#ff7a18', '#a855f7', '#3b82f6', '#ec4899', '#eab308'];
 let songs = [];
 
-// ===== Saved data on this phone (likes) =====
+// ===== Saved data on this phone =====
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
 }
@@ -31,6 +23,8 @@ let fakeTime = 0;
 const FAKE_DURATION = 30;
 const audio = new Audio();
 let toastTimer = null;
+let genreFilter = 'All';
+let searchQuery = '';
 
 // ===== Helpers =====
 function $(id) { return document.getElementById(id); }
@@ -67,7 +61,7 @@ function embedSrc(s) {
 }
 function isPromo(s) { return !!embedSrc(s); }
 
-// Extra pieces made by code, so index.html does not need changes
+// ===== Extra pieces made by code =====
 const fpEmbed = document.createElement('div');
 fpEmbed.className = 'fp-embed';
 $('fpCover').parentNode.insertBefore(fpEmbed, $('fpCover'));
@@ -81,13 +75,19 @@ amBtn.style.display = 'none';
 amBtn.style.textDecoration = 'none';
 $('shareBtn').parentNode.appendChild(amBtn);
 
+const dlBtn = document.createElement('button');
+dlBtn.className = 'act';
+dlBtn.textContent = 'Download';
+dlBtn.style.display = 'none';
+$('shareBtn').parentNode.appendChild(dlBtn);
+
 const promoBtn = document.createElement('button');
 promoBtn.className = 'btn btn-ghost';
 promoBtn.id = 'promoteBtn';
 promoBtn.textContent = 'Promote';
 $('uploadBtn').parentNode.insertBefore(promoBtn, $('uploadBtn'));
 
-// ===== Share sheet (made by code) =====
+// ===== Share sheet =====
 const sheet = document.createElement('div');
 sheet.className = 'sheet';
 sheet.innerHTML =
@@ -111,6 +111,13 @@ sheet.innerHTML =
   '</div>';
 document.body.appendChild(sheet);
 
+const imgBtn = document.createElement('button');
+imgBtn.className = 'sh-btn wa';
+imgBtn.id = 'shImg';
+imgBtn.textContent = 'Share as image (best for Status)';
+imgBtn.style.gridColumn = '1 / -1';
+document.querySelector('.sh-grid').prepend(imgBtn);
+
 // ===== Load songs from Supabase =====
 async function loadSongs() {
   if (typeof db !== 'undefined' && db) {
@@ -121,18 +128,18 @@ async function loadSongs() {
         id: r.id,
         title: r.title,
         artist: r.artist,
+        genre: r.genre || '',
         plays: r.plays || 0,
         color: r.color || '#1ed760',
         url: r.audio_url || '',
         source: r.source_url || '',
         cover: r.cover_url || '',
-                featured: !!r.featured && (!r.featured_until || new Date(r.featured_until) > new Date()),
-                allowDownload: !!r.allow_download,
+        featured: !!r.featured && (!r.featured_until || new Date(r.featured_until) > new Date()),
+        allowDownload: !!r.allow_download,
         fromDb: true
       }));
     } catch (e) { console.log('Could not load songs', e); }
   }
-  if (!songs.length) songs = sampleSongs.map((s) => Object.assign({}, s));
 }
 
 // ===== Login state =====
@@ -141,6 +148,42 @@ async function refreshAuth() {
   const res = await db.auth.getSession();
   loggedIn = !!res.data.session;
   $('loginBtn').textContent = loggedIn ? 'Logout' : 'Login';
+}
+
+// ===== Search and genre filter =====
+function matches(s) {
+  const q = searchQuery.trim().toLowerCase();
+  const okGenre = genreFilter === 'All' || (s.genre || '').toLowerCase() === genreFilter.toLowerCase();
+  const okText = !q || (s.title + ' ' + s.artist + ' ' + (s.genre || '')).toLowerCase().includes(q);
+  return okGenre && okText;
+}
+
+function renderGenres() {
+  let box = $('genreChips');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'genreChips';
+    box.className = 'gchips';
+    $('trendingRow').parentNode.insertBefore(box, $('trendingRow'));
+  }
+  const genres = ['All'];
+  songs.forEach((s) => { if (s.genre && !genres.includes(s.genre)) genres.push(s.genre); });
+  if (genres.length < 3) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  box.innerHTML = '';
+  genres.forEach((g) => {
+    const b = document.createElement('button');
+    b.className = 'gchip' + (g === genreFilter ? ' active' : '');
+    b.textContent = g;
+    b.addEventListener('click', () => {
+      genreFilter = g;
+      renderGenres();
+      renderTrending();
+      renderReleases();
+      refreshLikes();
+    });
+    box.appendChild(b);
+  });
 }
 
 // ===== Build the page =====
@@ -166,10 +209,14 @@ function buildCard(s, i, delay, featured) {
 function renderTrending() {
   const row = $('trendingRow');
   row.innerHTML = '';
-  songs.forEach((s, i) => row.appendChild(buildCard(s, i, i, false)));
+  const list = songs.filter(matches);
+  if (!list.length) {
+    row.innerHTML = '<div class="empty">' + (songs.length ? 'No songs match your search.' : 'No songs yet. Upload the first one!') + '</div>';
+    return;
+  }
+  list.forEach((s, n) => row.appendChild(buildCard(s, songs.indexOf(s), n, false)));
 }
 
-// Featured section: shows songs that have "featured" ticked in Supabase
 function renderFeatured() {
   let sec = $('featuredSection');
   const list = [];
@@ -194,7 +241,6 @@ async function renderArtists() {
   const names = [];
   songs.forEach((s) => { if (!names.includes(s.artist)) names.push(s.artist); });
 
-  // Profile photos that artists added
   const photos = {};
   if (typeof db !== 'undefined' && db) {
     try {
@@ -216,10 +262,11 @@ async function renderArtists() {
     row.appendChild(el);
   });
 }
+
 function renderReleases() {
   const list = $('releaseList');
   list.innerHTML = '';
-  songs.slice(0, 10).forEach((s, i) => {
+  songs.filter(matches).slice(0, 10).forEach((s, i) => {
     const item = document.createElement('div');
     item.className = 'release';
     item.style.animationDelay = (i * 0.1) + 's';
@@ -228,7 +275,7 @@ function renderReleases() {
       '<div class="release-info"><div class="song-title">' + esc(s.title) + '</div>' +
       '<div class="song-artist">' + esc(s.artist) + '</div></div>' +
       '<div class="release-plays plays" data-id="' + s.id + '">' + formatPlays(s.plays) + '</div>';
-    item.addEventListener('click', () => playSong(i));
+    item.addEventListener('click', () => playSong(songs.indexOf(s)));
     list.appendChild(item);
   });
 }
@@ -248,16 +295,8 @@ function refreshLikes() {
   });
 }
 
-// ===== Play counts =====
+// ===== Play counts (once per phone for each song) =====
 function countPlay(s) {
-  s.plays += 1;
-  if (typeof db !== 'undefined' && db && s.fromDb) {
-    db.rpc('increment_plays', { song_id: s.id }).then(() => {}, () => {});
-  }
-  refreshPlays();
-}
-function countPlay(s) {
-  // Count each song only once per phone or browser
   const done = load('countedSongs', []);
   if (done.includes(s.id)) return;
   done.push(s.id);
@@ -268,15 +307,23 @@ function countPlay(s) {
   }
   refreshPlays();
 }
+function refreshPlays() {
+  document.querySelectorAll('.plays').forEach((el) => {
+    const s = songs.find((x) => String(x.id) === el.dataset.id);
+    if (s) el.textContent = formatPlays(s.plays);
+  });
+  if (currentIndex !== -1) $('fpPlays').textContent = formatPlays(songs[currentIndex].plays);
+}
 
 // ===== Player: choose a song =====
 function selectSong(index) {
+  const s = songs[index];
+  if (!s) return;
   stopFake();
   audio.pause();
   currentIndex = index;
   counted = false;
   fakeTime = 0;
-  const s = songs[index];
   const embed = embedSrc(s);
 
   if (s.url) { audio.src = s.url; } else { audio.removeAttribute('src'); audio.load(); }
@@ -289,6 +336,7 @@ function selectSong(index) {
     fpEmbed.innerHTML = '';
     amBtn.style.display = 'none';
   }
+  dlBtn.style.display = (s.url && s.allowDownload) ? '' : 'none';
   $('fullPlayer').classList.toggle('embed-mode', !!embed);
 
   $('player').classList.add('active');
@@ -320,6 +368,7 @@ function pausePlayback() {
   setPlaying(false);
 }
 function playSong(index) {
+  if (!songs[index]) return;
   selectSong(index);
   if (isPromo(songs[index])) {
     counted = true;
@@ -330,11 +379,13 @@ function playSong(index) {
   startPlayback();
 }
 function togglePlay() {
+  if (!songs.length) return;
   if (currentIndex === -1) { playSong(0); return; }
   if (isPromo(songs[currentIndex])) { openFull(); return; }
   if (isPlaying) pausePlayback(); else startPlayback();
 }
 function nextSong() {
+  if (!songs.length) return;
   let i;
   if (shuffleOn && songs.length > 1) {
     do { i = Math.floor(Math.random() * songs.length); } while (i === currentIndex);
@@ -343,7 +394,10 @@ function nextSong() {
   }
   playSong(i);
 }
-function prevSong() { playSong((currentIndex - 1 + songs.length) % songs.length); }
+function prevSong() {
+  if (!songs.length) return;
+  playSong((currentIndex - 1 + songs.length) % songs.length);
+}
 
 function handleEnded() {
   stopFake();
@@ -417,7 +471,7 @@ on('fpClose', 'click', closeFull);
 function songLink(s) {
   return location.href.split('?')[0].split('#')[0] + '?song=' + s.id;
 }
-function shareText(s) { return 'Listen to "' + s.title + '" by ' + s.artist + ' on MusicApp'; }
+function shareText(s) { return 'Listen to "' + s.title + '" by ' + s.artist + ' on SoundBoost'; }
 
 function openSheet() {
   if (currentIndex === -1) return;
@@ -426,7 +480,7 @@ function openSheet() {
   $('shCover').innerHTML = coverIcon(s);
   $('shTitle').textContent = s.title;
   $('shArtist').textContent = s.artist;
-  $('shCaption').value = '\uD83D\uDD25 Now playing: "' + s.title + '" by ' + s.artist + '. Listen free on MusicApp \uD83C\uDFA7';
+  $('shCaption').value = '\uD83D\uDD25 Now playing: "' + s.title + '" by ' + s.artist + '. Listen free on SoundBoost \uD83C\uDFA7';
   $('shLink').value = songLink(s);
   sheet.classList.add('open');
 }
@@ -460,131 +514,7 @@ function shareWhatsApp() {
   window.open('https://wa.me/?text=' + encodeURIComponent(shareText(s) + ' ' + songLink(s)), '_blank');
 }
 
-// ===== Button wiring =====
-on('playBtn', 'click', togglePlay);
-on('fpPlay', 'click', togglePlay);
-on('nextBtn', 'click', nextSong);
-on('fpNext', 'click', nextSong);
-on('prevBtn', 'click', prevSong);
-on('fpPrev', 'click', prevSong);
-on('fpLike', 'click', () => { if (currentIndex !== -1) toggleLike(songs[currentIndex].id); });
-on('shareBtn', 'click', openSheet);
-on('waBtn', 'click', shareWhatsApp);
-on('shuffleBtn', 'click', () => {
-  shuffleOn = !shuffleOn;
-  $('shuffleBtn').classList.toggle('active', shuffleOn);
-  toast(shuffleOn ? 'Shuffle on' : 'Shuffle off');
-});
-on('repeatBtn', 'click', () => {
-  repeatOn = !repeatOn;
-  $('repeatBtn').classList.toggle('active', repeatOn);
-  toast(repeatOn ? 'Repeat on' : 'Repeat off');
-});
-
-// ===== Search =====
-on('search', 'input', (e) => {
-  const q = e.target.value.toLowerCase();
-  document.querySelectorAll('.song-card').forEach((card) => {
-    card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
-  });
-});
-
-// ===== Top buttons =====
-on('loginBtn', 'click', async () => {
-  if (loggedIn) {
-    await db.auth.signOut();
-    await refreshAuth();
-    toast('Logged out');
-  } else {
-    window.location.href = 'login.html';
-  }
-});
-on('uploadBtn', 'click', () => { window.location.href = 'upload.html'; });
-on('promoteBtn', 'click', async () => {
-  let admin = false;
-  if (typeof db !== 'undefined' && db) {
-    try { const r = await db.rpc('is_admin'); admin = r.data === true; } catch (e) {}
-  }
-  window.location.href = admin ? 'promote.html' : 'packages.html';
-});
-on('mySongsBtn', 'click', () => { window.location.href = 'mysongs.html'; });
-on('startBtn', 'click', () => playSong(0));
-
-// ===== Top bar shadow on scroll =====
-window.addEventListener('scroll', () => {
-  $('topbar').classList.toggle('scrolled', window.scrollY > 10);
-});
-
-// ===== Scroll reveal animation =====
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('show');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.15 });
-document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-
-// ===== Loader =====
-window.addEventListener('load', () => {
-  setTimeout(() => $('loader').classList.add('hide'), 900);
-});
-
-// ===== Start =====
-async function init() {
-  await loadSongs();
-  renderFeatured();
-  renderTrending();
-  renderArtists();
-  renderReleases();
-  refreshLikes();
-  await refreshAuth();
-
-  // Shared link (?song=ID): open that song
-  const sharedId = new URLSearchParams(location.search).get('song');
-  if (sharedId) {
-    const i = songs.findIndex((s) => String(s.id) === sharedId);
-    if (i !== -1) {
-      if (isPromo(songs[i])) { playSong(i); } else { selectSong(i); openFull(); }
-    }
-  }
-}
-init();
-// ===== Download button (uploaded songs only) =====
-const dlBtn = document.createElement('button');
-dlBtn.className = 'act';
-dlBtn.textContent = 'Download';
-dlBtn.style.display = 'none';
-$('shareBtn').parentNode.appendChild(dlBtn);
-
-function updateDownloadBtn() {
-  const s = songs[currentIndex];
-  dlBtn.style.display = (s && s.url && s.allowDownload) ? '' : 'none';
-}
-
-// Show or hide the button every time a song is chosen
-const originalSelectSong = selectSong;
-selectSong = function (index) {
-  originalSelectSong(index);
-  updateDownloadBtn();
-};
-
-dlBtn.addEventListener('click', () => {
-  const s = songs[currentIndex];
-  if (!s || !s.url || !s.allowDownload) return;
-  const ext = (s.url.split('?')[0].match(/\.(\w{2,5})$/) || ['', 'mp3'])[1];
-  const name = (s.artist + ' - ' + s.title + '.' + ext).replace(/[\\/:*?"<>|]/g, '');
-  const a = document.createElement('a');
-  a.href = s.url + (s.url.indexOf('?') > -1 ? '&' : '?') + 'download=' + encodeURIComponent(name);
-  a.download = name;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  toast('Download started');
-});
-// ===== Stage 9: Share as an image =====
+// ===== Share as image (for WhatsApp Status) =====
 function loadImage(url) {
   return new Promise((resolve) => {
     if (!url) return resolve(null);
@@ -622,7 +552,6 @@ function wrapLines(g, text, maxW, maxLines) {
   return lines;
 }
 
-// Draws a 1080 x 1920 picture (WhatsApp Status size) for the song
 async function makeCard(s) {
   const W = 1080, H = 1920;
   const c = document.createElement('canvas');
@@ -631,7 +560,6 @@ async function makeCard(s) {
   const accent = s.color || '#1ed760';
   const FONT = 'Segoe UI, Roboto, Arial, sans-serif';
 
-  // background and glow
   g.fillStyle = '#0a0a0a';
   g.fillRect(0, 0, W, H);
   const glow = g.createRadialGradient(W / 2, 800, 40, W / 2, 800, 950);
@@ -640,13 +568,11 @@ async function makeCard(s) {
   g.fillStyle = glow;
   g.fillRect(0, 0, W, H);
 
-  // logo bars
   const bw = 40, gap = 22, hs = [70, 120, 92, 56];
   let x = (W - (4 * bw + 3 * gap)) / 2;
   g.fillStyle = '#1ed760';
   hs.forEach((h) => { roundRect(g, x, 250 - h, bw, h, 20); g.fill(); x += bw + gap; });
 
-  // wordmark
   g.font = 'bold 96px ' + FONT;
   g.textBaseline = 'alphabetic';
   g.textAlign = 'left';
@@ -658,7 +584,6 @@ async function makeCard(s) {
   g.fillStyle = '#1ed760';
   g.fillText('Boost', wx + w1, 380);
 
-  // cover
   const size = 780, cx = (W - size) / 2, cy = 470;
   const img = await loadImage(s.cover);
   g.save();
@@ -677,7 +602,6 @@ async function makeCard(s) {
   }
   g.restore();
 
-  // title and artist
   g.textAlign = 'center';
   g.fillStyle = '#ffffff';
   g.font = 'bold 80px ' + FONT;
@@ -688,7 +612,6 @@ async function makeCard(s) {
   g.font = '600 52px ' + FONT;
   g.fillText(s.artist, W / 2, ty + 10);
 
-  // call to action
   roundRect(g, 160, 1640, 760, 110, 55);
   g.fillStyle = '#1ed760';
   g.fill();
@@ -696,7 +619,6 @@ async function makeCard(s) {
   g.font = 'bold 46px ' + FONT;
   g.fillText('Listen free on SoundBoost', W / 2, 1710);
 
-  // website name
   g.fillStyle = '#9a9a9a';
   g.font = '34px ' + FONT;
   g.fillText(location.host + location.pathname.replace(/index\.html$/, '').replace(/\/$/, ''), W / 2, 1815);
@@ -715,7 +637,6 @@ async function shareImage() {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], text: text });
     } else {
-      // Phone cannot share files: save the picture and copy the caption
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = file.name;
@@ -726,12 +647,116 @@ async function shareImage() {
     if (e && e.name !== 'AbortError') toast('Could not share the image');
   }
 }
-
-// Add the big green button at the top of the share sheet
-const imgBtn = document.createElement('button');
-imgBtn.className = 'sh-btn wa';
-imgBtn.id = 'shImg';
-imgBtn.textContent = 'Share as image (best for Status)';
-imgBtn.style.gridColumn = '1 / -1';
-document.querySelector('.sh-grid').prepend(imgBtn);
 imgBtn.addEventListener('click', shareImage);
+
+// ===== Download (only for uploaded songs that allow it) =====
+dlBtn.addEventListener('click', () => {
+  const s = songs[currentIndex];
+  if (!s || !s.url || !s.allowDownload) return;
+  const ext = (s.url.split('?')[0].match(/\.(\w{2,5})$/) || ['', 'mp3'])[1];
+  const name = (s.artist + ' - ' + s.title + '.' + ext).replace(/[\\/:*?"<>|]/g, '');
+  const a = document.createElement('a');
+  a.href = s.url + (s.url.indexOf('?') > -1 ? '&' : '?') + 'download=' + encodeURIComponent(name);
+  a.download = name;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast('Download started');
+});
+
+// ===== Button wiring =====
+on('playBtn', 'click', togglePlay);
+on('fpPlay', 'click', togglePlay);
+on('nextBtn', 'click', nextSong);
+on('fpNext', 'click', nextSong);
+on('prevBtn', 'click', prevSong);
+on('fpPrev', 'click', prevSong);
+on('fpLike', 'click', () => { if (currentIndex !== -1) toggleLike(songs[currentIndex].id); });
+on('shareBtn', 'click', openSheet);
+on('waBtn', 'click', shareWhatsApp);
+on('shuffleBtn', 'click', () => {
+  shuffleOn = !shuffleOn;
+  $('shuffleBtn').classList.toggle('active', shuffleOn);
+  toast(shuffleOn ? 'Shuffle on' : 'Shuffle off');
+});
+on('repeatBtn', 'click', () => {
+  repeatOn = !repeatOn;
+  $('repeatBtn').classList.toggle('active', repeatOn);
+  toast(repeatOn ? 'Repeat on' : 'Repeat off');
+});
+
+// ===== Search =====
+on('search', 'input', (e) => {
+  searchQuery = e.target.value;
+  renderTrending();
+  renderReleases();
+  refreshLikes();
+});
+
+// ===== Top buttons =====
+on('loginBtn', 'click', async () => {
+  if (loggedIn) {
+    await db.auth.signOut();
+    await refreshAuth();
+    toast('Logged out');
+  } else {
+    window.location.href = 'login.html';
+  }
+});
+on('uploadBtn', 'click', () => { window.location.href = 'upload.html'; });
+on('mySongsBtn', 'click', () => { window.location.href = 'mysongs.html'; });
+// Owner goes to the Promote page, everyone else goes to the paid packages
+on('promoteBtn', 'click', async () => {
+  let admin = false;
+  if (typeof db !== 'undefined' && db) {
+    try { const r = await db.rpc('is_admin'); admin = r.data === true; } catch (e) {}
+  }
+  window.location.href = admin ? 'promote.html' : 'packages.html';
+});
+on('startBtn', 'click', () => {
+  if (songs.length) playSong(0); else toast('No songs yet');
+});
+
+// ===== Top bar shadow on scroll =====
+window.addEventListener('scroll', () => {
+  $('topbar').classList.toggle('scrolled', window.scrollY > 10);
+});
+
+// ===== Scroll reveal animation =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('show');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+// ===== Loader =====
+window.addEventListener('load', () => {
+  setTimeout(() => $('loader').classList.add('hide'), 900);
+});
+
+// ===== Start =====
+async function init() {
+  await loadSongs();
+  renderFeatured();
+  renderGenres();
+  renderTrending();
+  renderArtists();
+  renderReleases();
+  refreshLikes();
+  await refreshAuth();
+
+  // Shared link (?song=ID): open that song
+  const sharedId = new URLSearchParams(location.search).get('song');
+  if (sharedId) {
+    const i = songs.findIndex((s) => String(s.id) === sharedId);
+    if (i !== -1) {
+      if (isPromo(songs[i])) { playSong(i); } else { selectSong(i); openFull(); }
+    }
+  }
+}
+init();
