@@ -104,6 +104,8 @@ sheet.innerHTML =
   '<button class="sh-btn fb" id="shFb">Facebook</button>' +
   '<button class="sh-btn x" id="shX">X</button>' +
   '<button class="sh-btn tg" id="shTg">Telegram</button>' +
+    '<button class="sh-btn ig" id="shIg">Instagram</button>' +
+  '<button class="sh-btn tk" id="shTk">TikTok</button>' +
   '<button class="sh-btn" id="shCap">Copy caption</button>' +
   '<button class="sh-btn" id="shMore">More...</button>' +
   '</div>' +
@@ -496,6 +498,14 @@ on('shWa', 'click', () => window.open('https://wa.me/?text=' + encodeURIComponen
 on('shFb', 'click', () => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent($('shLink').value), '_blank'));
 on('shX', 'click', () => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(captionOnly()) + '&url=' + encodeURIComponent($('shLink').value), '_blank'));
 on('shTg', 'click', () => window.open('https://t.me/share/url?url=' + encodeURIComponent($('shLink').value) + '&text=' + encodeURIComponent(captionOnly()), '_blank'));
+on('shIg', 'click', () => {
+  copyText(fullText(), 'Caption copied. Paste it in Instagram');
+  setTimeout(() => window.open('https://www.instagram.com/', '_blank'), 800);
+});
+on('shTk', 'click', () => {
+  copyText(fullText(), 'Caption copied. Paste it in TikTok');
+  setTimeout(() => window.open('https://www.tiktok.com/', '_blank'), 800);
+});
 on('shMore', 'click', async () => {
   if (navigator.share) {
     try { await navigator.share({ title: 'SoundBoost', text: captionOnly(), url: $('shLink').value }); } catch (e) {}

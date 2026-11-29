@@ -307,3 +307,6 @@ body.noscroll { overflow: hidden; }
 .gchip:active { transform: scale(0.94); }
 .gchip.active { background: var(--green); color: #000; border-color: var(--green); }
 .empty { text-align: center; color: var(--muted); padding: 24px 10px; width: 100%; }
+/* ===== Instagram and TikTok buttons ===== */
+.sh-btn.ig { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); color: #fff; }
+.sh-btn.tk { background: #111; border: 1px solid #25f4ee; color: #fff; }
