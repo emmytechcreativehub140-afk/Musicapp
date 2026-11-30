@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <link rel="stylesheet" href="mysongs.css">
+  <style>
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .tile { background: var(--card); border: 1px solid #222; border-radius: 16px; padding: 18px 14px; text-decoration: none; color: var(--text); opacity: 0; animation: cardUp 0.6s var(--ease) forwards; transition: transform 0.3s var(--ease), border-color 0.3s; }
+    .tile:hover { transform: translateY(-3px); border-color: var(--green); }
+    .tile:active { transform: scale(0.96); }
+    .tile b { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .tile span { color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
+    .tile .ico { font-size: 1.5rem; display: block; margin-bottom: 8px; }
+    .mod-h { font-size: 1.1rem; margin: 28px 0 8px; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; }
+    .card p { color: var(--muted); font-size: 0.82rem; line-height: 1.5; margin-bottom: 12px; }
+    .card .btn { margin-bottom: 10px; }
+    .last { color: var(--green); font-size: 0.8rem; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="index.html">&#8592; Home</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="my-wrap">
+    <h1>Owner <span>Dashboard</span></h1>
+    <p class="sub" id="who">Only you can see this page.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="nSongs">0</b><span>Songs</span></div>
+      <div class="stat"><b id="nReports">0</b><span>Open reports</span></div>
+      <div class="stat"><b id="nPending">0</b><span>Pending orders</span></div>
+    </div>
+
+    <div class="tiles">
+      <a class="tile" href="orders.html" style="animation-delay:0s"><span class="ico">&#128176;</span><b>Orders</b><span>Customers, payments, featuring</span></a>
+      <a class="tile" href="moderation.html" style="animation-delay:0.06s"><span class="ico">&#128737;</span><b>Moderation</b><span>Reports, hide or delete songs</span></a>
+      <a class="tile" href="stats.html" style="animation-delay:0.12s"><span class="ico">&#128200;</span><b>Statistics</b><span>Plays and money this week</span></a>
+      <a class="tile" href="earnings.html" style="animation-delay:0.18s"><span class="ico">&#129518;</span><b>Earnings</b><span>Share ad money by plays</span></a>
+      <a class="tile" href="promote.html" style="animation-delay:0.24s"><span class="ico">&#127908;</span><b>Add a song</b><span>Promote an Audiomack link</span></a>
+      <a class="tile" href="packages.html" style="animation-delay:0.3s"><span class="ico">&#128221;</span><b>Packages</b><span>See your price page</span></a>
+    </div>
+
+    <h2 class="mod-h">Backup</h2>
+    <div class="card">
+      <p>Save a copy of your records to your phone. Open the files in Excel or Google Sheets. Audio and picture files are not included, only the lists.</p>
+      <button class="btn btn-green btn-big full" data-t="orders">Download orders</button>
+      <button class="btn btn-ghost btn-big full" data-t="songs">Download songs list</button>
+      <button class="btn btn-ghost btn-big full" data-t="reports">Download reports</button>
+      <div class="last" id="last"></div>
+    </div>
+    <p class="msg" id="msg"></p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

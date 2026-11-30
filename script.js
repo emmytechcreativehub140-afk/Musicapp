@@ -789,3 +789,18 @@ reportBtn.addEventListener('click', async () => {
   save('reportedSongs', sent);
   toast('Report sent. Thank you');
 });
+// ===== Owner link in the footer (only the owner sees it) =====
+(async function () {
+  if (typeof db === 'undefined' || !db) return;
+  try {
+    const r = await db.rpc('is_admin');
+    const foot = document.querySelector('.site-foot');
+    if (r.data === true && foot) {
+      const a = document.createElement('a');
+      a.href = 'admin.html';
+      a.textContent = 'Owner dashboard';
+      a.style.color = '#1ed760';
+      foot.insertBefore(a, foot.querySelector('p'));
+    }
+  } catch (e) {}
+})();
