@@ -34,7 +34,7 @@ async function init() {
 
   loadPhoto();
 
-  const res = await db.from('songs').select('*').ilike('artist', name).order('plays', { ascending: false });
+    const res = await db.from('songs').select('*').ilike('artist', name).eq('hidden', false).order('plays', { ascending: false });
   if (res.error) { $('msg').textContent = 'Could not load songs: ' + res.error.message; return; }
   render(res.data);
 }

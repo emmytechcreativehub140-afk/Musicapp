@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moderation - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <link rel="stylesheet" href="mysongs.css">
+  <style>
+    .mod-h { font-size: 1.1rem; margin: 26px 0 12px; }
+    .switch-card { background: var(--card); border-radius: 16px; padding: 16px; margin-top: 16px; }
+    .switch-card p { color: var(--muted); font-size: 0.82rem; line-height: 1.5; margin-bottom: 12px; }
+    .switch-card .btn.on { background: var(--green); color: #000; }
+    .chips { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; }
+    .chip { border: 1px solid #2f2f2f; background: transparent; color: var(--text); padding: 8px 16px; border-radius: 30px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    .chip.active { background: var(--green); color: #000; border-color: var(--green); }
+    .order { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px; opacity: 0; animation: slideIn 0.5s var(--ease) forwards; }
+    .order h4 { font-size: 1rem; }
+    .order small { display: block; color: var(--muted); margin-top: 3px; font-size: 0.78rem; line-height: 1.4; }
+    .status { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; margin-top: 8px; }
+    .status.visible { background: rgba(30, 215, 96, 0.18); color: var(--green); }
+    .status.hidden { background: rgba(234, 179, 8, 0.18); color: #eab308; }
+    .order-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .reason { color: #ff9aa6; font-size: 0.85rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="index.html">&#8592; Home</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="my-wrap">
+    <h1>Moderation</h1>
+    <p class="sub" id="who">Only you can see this page.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="statSongs">0</b><span>Songs</span></div>
+      <div class="stat"><b id="statHidden">0</b><span>Hidden</span></div>
+      <div class="stat"><b id="statReports">0</b><span>Reports</span></div>
+    </div>
+
+    <div class="switch-card">
+      <b>Approve new uploads first</b>
+      <p>When this is ON, songs uploaded by other people stay hidden until you tap Approve. Songs you add yourself go live at once.</p>
+      <button class="btn btn-ghost btn-big full" id="approveBtn">...</button>
+    </div>
+
+    <h2 class="mod-h">Reports</h2>
+    <div id="reportList"></div>
+
+    <h2 class="mod-h">All songs</h2>
+    <div class="chips" id="chips">
+      <button class="chip active" data-f="all">All</button>
+      <button class="chip" data-f="hidden">Hidden</button>
+      <button class="chip" data-f="visible">Visible</button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <div id="songList"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="moderation.js"></script>
+</body>
+</html>

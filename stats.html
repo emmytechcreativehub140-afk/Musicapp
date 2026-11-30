@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistics - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <link rel="stylesheet" href="mysongs.css">
+  <style>
+    .nav { display: flex; gap: 8px; margin: 14px 0 6px; overflow-x: auto; }
+    .nav a { flex-shrink: 0; border: 1px solid #2f2f2f; color: var(--text); text-decoration: none; padding: 8px 16px; border-radius: 30px; font-weight: 700; font-size: 0.85rem; }
+    .nav a:hover { border-color: var(--green); color: var(--green); }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-top: 14px; }
+    .card h3 { font-size: 1rem; margin-bottom: 12px; }
+    .bars { display: flex; align-items: flex-end; gap: 8px; height: 150px; }
+    .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .bar { width: 100%; background: var(--green); border-radius: 8px 8px 0 0; min-height: 3px; transition: height 0.8s var(--ease); }
+    .col b { font-size: 0.75rem; margin-bottom: 4px; }
+    .col span { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+    .top-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #222; font-size: 0.9rem; }
+    .top-row:last-child { border-bottom: none; }
+    .top-row small { color: var(--muted); display: block; }
+    .top-row b { color: var(--green); white-space: nowrap; }
+    .note { color: var(--muted); font-size: 0.75rem; text-align: center; margin-top: 14px; line-height: 1.5; }
+    .gap { margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="index.html">&#8592; Home</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="my-wrap">
+    <h1>Statistics</h1>
+    <p class="sub" id="who">Only you can see this page.</p>
+
+    <div class="nav">
+      <a href="orders.html">Orders</a>
+      <a href="moderation.html">Moderation</a>
+      <a href="earnings.html">Earnings</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="sPlays7">0</b><span>Plays (7 days)</span></div>
+      <div class="stat"><b id="sSongs">0</b><span>Songs</span></div>
+      <div class="stat"><b id="sNew">0</b><span>New this week</span></div>
+    </div>
+    <div class="stats gap">
+      <div class="stat"><b id="sPaid">0</b><span>Paid this month</span></div>
+      <div class="stat"><b id="sPending">0</b><span>Waiting</span></div>
+      <div class="stat"><b id="sOrders">0</b><span>Orders (7 days)</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Plays per day (last 7 days)</h3>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card">
+      <h3>Top songs this week</h3>
+      <div id="top"></div>
+    </div>
+
+    <p class="note">Plays are counted from the day you ran the Supabase step, and once per phone for each song. The chart shows up to the latest 1,000 plays.</p>
+    <p class="msg" id="msg"></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="stats.js"></script>
+</body>
+</html>

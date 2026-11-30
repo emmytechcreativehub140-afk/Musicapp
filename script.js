@@ -124,7 +124,7 @@ document.querySelector('.sh-grid').prepend(imgBtn);
 async function loadSongs() {
   if (typeof db !== 'undefined' && db) {
     try {
-      const res = await db.from('songs').select('*').order('created_at', { ascending: false });
+            const res = await db.from('songs').select('*').eq('hidden', false).order('created_at', { ascending: false });
       if (res.error) throw res.error;
       songs = res.data.map((r) => ({
         id: r.id,
@@ -770,3 +770,22 @@ async function init() {
   }
 }
 init();
+// ===== Report a song =====
+const reportBtn = document.createElement('button');
+reportBtn.className = 'act';
+reportBtn.textContent = 'Report';
+$('shareBtn').parentNode.appendChild(reportBtn);
+
+reportBtn.addEventListener('click', async () => {
+  const s = songs[currentIndex];
+  if (!s || typeof db === 'undefined' || !db) return;
+  const sent = load('reportedSongs', []);
+  if (sent.includes(s.id)) { toast('You already reported this song'); return; }
+  const reason = (window.prompt('What is wrong with "' + s.title + '"? (for example: stolen music, bad content)') || '').trim();
+  if (!reason) return;
+  const res = await db.from('reports').insert({ song_id: s.id, reason: reason.slice(0, 500) });
+  if (res.error) { toast('Could not send the report'); return; }
+  sent.push(s.id);
+  save('reportedSongs', sent);
+  toast('Report sent. Thank you');
+});
