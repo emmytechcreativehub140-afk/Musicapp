@@ -32,7 +32,10 @@ async function loadAll() {
     .order('created_at', { ascending: false });
   if (s.error) { $('msg').textContent = 'Could not load songs: ' + s.error.message; return; }
   songs = s.data || [];
-
+  const pl = await db.from('song_plays').select('song_id,plays');
+  const counts = {};
+  (pl.data || []).forEach((p) => { counts[p.song_id] = p.plays; });
+  songs.forEach((x) => { x.plays = counts[x.id] || 0; });
   const r = await db.from('reports').select('*').eq('status', 'open').order('created_at', { ascending: false });
   reports = r.data || [];
 

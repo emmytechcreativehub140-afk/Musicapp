@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+
 // Only the owner can open this page
 document.documentElement.style.visibility = 'hidden';
 if (!db) {
@@ -11,6 +12,7 @@ if (!db) {
     document.documentElement.style.visibility = 'visible';
   });
 }
+
 let rows = [];   // one row per artist: name and total plays
 
 function esc(t) {
@@ -23,13 +25,17 @@ function money(cur, n) {
 // Add up the plays of every artist
 async function load() {
   if (!db) { $('msg').textContent = 'Add your Supabase keys in config.js first.'; return; }
-  const res = await db.from('songs').select('artist, plays');
-  if (res.error) { $('msg').textContent = 'Could not load plays: ' + res.error.message; return; }
+  const res = await db.from('songs').select('id, artist');
+  if (res.error) { $('msg').textContent = 'Could not load songs: ' + res.error.message; return; }
+  const pl = await db.from('song_plays').select('song_id, plays');
+  const counts = {};
+  (pl.data || []).forEach((p) => { counts[p.song_id] = p.plays; });
+
   const map = {};
   res.data.forEach((s) => {
     const key = s.artist.trim().toLowerCase();
     if (!map[key]) map[key] = { name: s.artist.trim(), plays: 0 };
-    map[key].plays += s.plays || 0;
+    map[key].plays += counts[s.id] || 0;
   });
   rows = Object.values(map).sort((a, b) => b.plays - a.plays);
 }

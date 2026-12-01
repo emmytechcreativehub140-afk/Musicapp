@@ -28,6 +28,11 @@ async function init() {
 
   const res = await db.from('songs').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
   if (res.error) { $('msg').textContent = 'Could not load songs: ' + res.error.message; return; }
+    // Play counts are private: each uploader reads only their own
+  const pl = await db.from('song_plays').select('song_id,plays');
+  const counts = {};
+  (pl.data || []).forEach((p) => { counts[p.song_id] = p.plays; });
+  res.data.forEach((s) => { s.plays = counts[s.id] || 0; });
   render(res.data);
 }
 
