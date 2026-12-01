@@ -310,3 +310,10 @@ body.noscroll { overflow: hidden; }
 /* ===== Instagram and TikTok buttons ===== */
 .sh-btn.ig { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); color: #fff; }
 .sh-btn.tk { background: #111; border: 1px solid #25f4ee; color: #fff; }
+/* ===== Play counts are private ===== */
+.plays, .fp-plays, #fpPlays { display: none !important; }
+.song-meta { justify-content: flex-end; }
+@media (max-width: 699px) {
+  .top-actions { width: 100%; margin-left: 0; flex-wrap: nowrap; gap: 6px; }
+  .top-actions .btn { flex: 1; padding: 10px 4px; font-size: 0.8rem; white-space: nowrap; }
+}
