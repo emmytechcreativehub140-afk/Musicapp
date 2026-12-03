@@ -804,3 +804,27 @@ reportBtn.addEventListener('click', async () => {
     }
   } catch (e) {}
 })();
+/* ===== Play counts are private ===== */
+.plays, #fpPlays { display: none !important; }
+.song-meta { justify-content: flex-end; }
+// ===== 10 second back and forward buttons =====
+function skipBy(sec) {
+  if (currentIndex === -1) return;
+  const s = songs[currentIndex];
+  if (!s || !s.url || !audio.duration) return;
+  audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + sec));
+}
+
+const back10 = document.createElement('button');
+back10.className = 'ctrl skip';
+back10.textContent = '-10s';
+back10.title = 'Back 10 seconds';
+back10.addEventListener('click', () => skipBy(-10));
+$('fpPlay').parentNode.insertBefore(back10, $('fpPlay'));
+
+const fwd10 = document.createElement('button');
+fwd10.className = 'ctrl skip';
+fwd10.textContent = '+10s';
+fwd10.title = 'Forward 10 seconds';
+fwd10.addEventListener('click', () => skipBy(10));
+$('fpPlay').parentNode.insertBefore(fwd10, $('fpNext'));

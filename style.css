@@ -317,3 +317,7 @@ body.noscroll { overflow: hidden; }
   .top-actions { width: 100%; margin-left: 0; flex-wrap: nowrap; gap: 6px; }
   .top-actions .btn { flex: 1; padding: 10px 4px; font-size: 0.8rem; white-space: nowrap; }
 }
+/* ===== 10 second skip buttons ===== */
+.fp-controls { gap: 2px; }
+.fp-controls .ctrl { padding: 6px 7px; }
+.fp-controls .ctrl.skip { font-size: 0.85rem; font-weight: 800; }
