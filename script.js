@@ -804,9 +804,6 @@ reportBtn.addEventListener('click', async () => {
     }
   } catch (e) {}
 })();
-/* ===== Play counts are private ===== */
-.plays, #fpPlays { display: none !important; }
-.song-meta { justify-content: flex-end; }
 // ===== 10 second back and forward buttons =====
 function skipBy(sec) {
   if (currentIndex === -1) return;
