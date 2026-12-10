@@ -49,7 +49,7 @@
     <h1>Promote your <span>song</span></h1>
     <p class="sub">Pick a package. We list your song, feature it, and share it to reach more listeners.</p>
 
-    <label class="field pk-link">Your song link (optional, it will be added to your order)
+    <label class="field pk-link">Your song link (optional, it will be added to your WhatsApp order)
       <input type="url" id="songLink" placeholder="https://audiomack.com/artist/song/song-name">
     </label>
 
@@ -58,49 +58,31 @@
     <div class="steps">
       <h3>How it works</h3>
       <ol>
-        <li>Choose a package and tap Order on WhatsApp.</li>
-        <li>Send your song link and agree on payment.</li>
-        <li>After payment, your song goes live on SoundBoost.</li>
-        <li>We share your song link and send you the details.</li>
+        <li>Choose a package.</li>
+        <li>Pay online, or order on WhatsApp and pay by transfer.</li>
+        <li>Send your song link on WhatsApp so we can start.</li>
+        <li>Your song goes live on SoundBoost and we share it.</li>
       </ol>
     </div>
 
     <p class="note">We promote your song to reach more listeners. We do not guarantee a number of plays or streams.</p>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <script>
-    // ===== CHANGE THESE =====
     var WHATSAPP = '2348105157514';   // your number: country code first, no + and no spaces
     var CURRENCY = '\u20A6';          // the naira sign
-    var PACKAGES = [
-      {
-        name: 'Basic Listing', price: '2,000', period: 'one time', best: false,
-        features: [
-          'Your song listed on SoundBoost',
-          'Your own shareable song link',
-          'Shared once on our WhatsApp Status'
-        ]
-      },
-      {
-        name: 'Featured', price: '5,000', period: '7 days', best: true,
-        features: [
-          'Featured section at the top of the home page',
-          'Shared on WhatsApp Status and groups',
-          'Shared on our social pages',
-          'Ready caption for your own posts'
-        ]
-      },
-      {
-        name: 'Premium', price: '10,000', period: '14 days', best: false,
-        features: [
-          'Featured at the top for 14 days',
-          'Shared every day for a week',
-          'Shared on WhatsApp, Facebook, X and Telegram',
-          'Custom caption written for your song'
-        ]
-      }
+
+    // Backup list. It is only used if the database cannot be reached.
+    var BACKUP = [
+      { name: 'Basic Listing', price: '2,000', period: 'one time', best: false, payLink: '',
+        features: ['Your song listed on SoundBoost', 'Your own shareable song link', 'Shared once on our WhatsApp Status'] },
+      { name: 'Featured', price: '5,000', period: '7 days', best: true, payLink: '',
+        features: ['Featured section at the top of the home page', 'Shared on WhatsApp Status and groups', 'Shared on our social pages', 'Ready caption for your own posts'] },
+      { name: 'Premium', price: '10,000', period: '14 days', best: false, payLink: '',
+        features: ['Featured at the top for 14 days', 'Shared every day for a week', 'Shared on WhatsApp, Facebook, X and Telegram', 'Custom caption written for your song'] }
     ];
-    // ========================
 
     function esc(t) {
       return String(t).replace(/[&<>"]/g, function (c) {
@@ -108,20 +90,26 @@
       });
     }
 
-    var box = document.getElementById('packages');
-    PACKAGES.forEach(function (p, i) {
-      var card = document.createElement('div');
-      card.className = 'pk-card' + (p.best ? ' best' : '');
-      card.style.animationDelay = (i * 0.12) + 's';
-      card.innerHTML =
-        (p.best ? '<span class="pk-tag">Most popular</span>' : '') +
-        '<h2>' + esc(p.name) + '</h2>' +
-        '<div class="pk-price">' + CURRENCY + esc(p.price) + ' <small>/ ' + esc(p.period) + '</small></div>' +
-        '<ul>' + p.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
-        '<button class="btn btn-green btn-big">Order on WhatsApp</button>';
-      card.querySelector('button').addEventListener('click', function () { order(p); });
-      box.appendChild(card);
-    });
+    function render(list) {
+      var box = document.getElementById('packages');
+      box.innerHTML = '';
+      list.forEach(function (p, i) {
+        var card = document.createElement('div');
+        card.className = 'pk-card' + (p.best ? ' best' : '');
+        card.style.animationDelay = (i * 0.12) + 's';
+        card.innerHTML =
+          (p.best ? '<span class="pk-tag">Most popular</span>' : '') +
+          '<h2>' + esc(p.name) + '</h2>' +
+          '<div class="pk-price">' + CURRENCY + esc(p.price) + ' <small>/ ' + esc(p.period) + '</small></div>' +
+          '<ul>' + p.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+          (p.payLink ? '<button class="btn btn-green btn-big pay">Pay online</button>' : '') +
+          '<button class="btn ' + (p.payLink ? 'btn-ghost' : 'btn-green') + ' btn-big wa" style="' + (p.payLink ? 'margin-top:10px' : '') + '">Order on WhatsApp</button>';
+        card.querySelector('.wa').addEventListener('click', function () { order(p); });
+        var payBtn = card.querySelector('.pay');
+        if (payBtn) payBtn.addEventListener('click', function () { window.open(p.payLink, '_blank', 'noopener'); });
+        box.appendChild(card);
+      });
+    }
 
     function order(p) {
       var link = document.getElementById('songLink').value.trim();
@@ -129,6 +117,29 @@
       if (link) msg += ' My song link: ' + link;
       window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
     }
+
+    async function start() {
+      var list = BACKUP;
+      try {
+        if (typeof db !== 'undefined' && db) {
+          var r = await db.from('packages').select('*').eq('active', true).order('sort', { ascending: true });
+          if (!r.error && r.data && r.data.length) {
+            list = r.data.map(function (x) {
+              return {
+                name: x.name,
+                price: Number(x.price).toLocaleString('en-US'),
+                period: x.period || '',
+                best: !!x.best,
+                payLink: /^https:\/\//i.test(x.pay_link || '') ? x.pay_link : '',
+                features: String(x.features || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean)
+              };
+            });
+          }
+        }
+      } catch (e) {}
+      render(list);
+    }
+    start();
   </script>
 </body>
 </html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Package prices - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <link rel="stylesheet" href="mysongs.css">
+  <style>
+    .order-form { display: none; background: var(--card); border-radius: 16px; padding: 18px; margin: 14px 0; }
+    .order-form.open { display: block; animation: cardUp 0.5s var(--ease) both; }
+    .order-form textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #2c2c2c; background: #0f0f0f; color: var(--text); font: inherit; margin-top: 6px; outline: none; }
+    .order-form textarea:focus { border-color: var(--green); }
+    .check { display: flex; gap: 10px; align-items: center; color: #d6d6d6; font-size: 0.9rem; margin-bottom: 12px; }
+    .row2 { display: flex; gap: 10px; }
+    .row2 .btn { flex: 1; }
+    .order { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px; opacity: 0; animation: slideIn 0.5s var(--ease) forwards; }
+    .order-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .order h4 { font-size: 1rem; }
+    .order small { display: block; color: var(--muted); margin-top: 3px; font-size: 0.78rem; line-height: 1.4; }
+    .amt { color: var(--green); font-weight: 800; white-space: nowrap; }
+    .status { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; margin-top: 8px; }
+    .status.on { background: rgba(30, 215, 96, 0.18); color: var(--green); }
+    .status.off { background: rgba(234, 179, 8, 0.18); color: #eab308; }
+    .order-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .view { display: block; text-align: center; color: var(--green); text-decoration: none; margin-top: 18px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="admin.html">&#8592; Dashboard</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="my-wrap">
+    <h1>Package <span>prices</span></h1>
+    <p class="sub" id="who">Only you can see this page.</p>
+
+    <button class="btn btn-green btn-big full" id="newBtn">+ Add package</button>
+
+    <div class="order-form" id="form">
+      <label class="field">Name
+        <input type="text" id="fName" placeholder="e.g. Featured">
+      </label>
+      <label class="field">Price in naira (numbers only)
+        <input type="number" id="fPrice" inputmode="decimal" placeholder="e.g. 5000">
+      </label>
+      <label class="field">Period (shown after the price)
+        <input type="text" id="fPeriod" placeholder="e.g. 7 days or one time">
+      </label>
+      <label class="field">Days featured (0 = song is not featured)
+        <input type="number" id="fDays" inputmode="numeric" placeholder="e.g. 7">
+      </label>
+      <label class="field">What the customer gets (one line for each benefit)
+        <textarea id="fFeatures" rows="5"></textarea>
+      </label>
+      <label class="field">Payment link (optional, from Paystack)
+        <input type="url" id="fLink" placeholder="https://paystack.com/pay/...">
+      </label>
+      <label class="field">Order (smaller numbers show first)
+        <input type="number" id="fSort" inputmode="numeric" placeholder="1">
+      </label>
+      <label class="check"><input type="checkbox" id="fBest"> Show the "Most popular" tag</label>
+      <label class="check"><input type="checkbox" id="fActive" checked> Show on the packages page</label>
+      <p class="error" id="formError"></p>
+      <div class="row2">
+        <button class="btn btn-green btn-big" id="saveBtn">Save</button>
+        <button class="btn btn-ghost btn-big" id="cancelBtn">Cancel</button>
+      </div>
+    </div>
+
+    <p class="msg" id="msg"></p>
+    <div id="list" style="margin-top:16px"></div>
+
+    <a class="view" href="packages.html">View the packages page</a>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="prices.js"></script>
+</body>
+</html>

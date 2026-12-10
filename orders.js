@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 
 // Keep these the same as the packages in packages.html
-const PACKAGES = [
+let PACKAGES = [
   { name: 'Basic Listing', price: 2000, days: 0 },
   { name: 'Featured', price: 5000, days: 7 },
   { name: 'Premium', price: 10000, days: 14 }
@@ -39,6 +39,11 @@ async function init() {
 
   const s = await db.from('songs').select('id,title,artist').order('created_at', { ascending: false });
   songs = s.data || [];
+    // Use the packages from the Prices page
+  const pk = await db.from('packages').select('name,price,days').eq('active', true).order('sort', { ascending: true });
+  if (pk.data && pk.data.length) {
+    PACKAGES = pk.data.map((x) => ({ name: x.name, price: Number(x.price), days: x.days }));
+  }
   fillForm();
   await loadOrders();
 }
