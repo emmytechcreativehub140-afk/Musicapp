@@ -68,3 +68,22 @@ $('forgot').addEventListener('click', async (e) => {
   if (res.error) return showMsg(res.error.message);
   showMsg('If this email has an account, a reset link is on its way. Check your spam folder too. No email? Message us on WhatsApp.', true);
 });
+// ===== Show / hide password =====
+function addEye(input) {
+  const wrap = document.createElement('div');
+  wrap.style.position = 'relative';
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+  input.style.paddingRight = '70px';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Show';
+  btn.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:3px;background:none;border:none;color:#1ed760;font-weight:700;font-size:0.85rem;cursor:pointer;padding:8px;';
+  btn.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Hide' : 'Show';
+  });
+  wrap.appendChild(btn);
+}
+addEye($('password'));
