@@ -10,8 +10,7 @@ function setMode(m) {
   mode = m;
   $('tabLogin').classList.toggle('active', m === 'login');
   $('tabSignup').classList.toggle('active', m === 'signup');
-  $('authBtn').textContent = m === 'login' ? 'Login' : 'Create account';
-  $('heading').innerHTML = m === 'login' ? 'Welcome <span>back</span>' : 'Join <span>MusicApp</span>';
+  $('authBtn').textContent = m === 'login' ? 'Login' : 'Create account';  $('heading').innerHTML = m === 'login' ? 'Welcome <span>back</span>' : 'Join <span>SoundBoost</span>';
   $('subText').textContent = m === 'login'
     ? 'Log in to upload and promote your music.'
     : 'Create a free account to upload your songs.';
