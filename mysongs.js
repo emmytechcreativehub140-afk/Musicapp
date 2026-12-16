@@ -61,11 +61,14 @@ function render(list) {
       '<div class="my-info"><div class="song-title">' + esc(s.title) + '</div>' +
       '<div class="song-artist">' + esc(s.artist) + (s.genre ? ' - ' + esc(s.genre) : '') + '</div>' +
       '<div class="my-plays">' + (s.plays || 0).toLocaleString() + ' plays</div></div>' +
-      '<div class="my-actions"><button class="mini-btn copy">Copy link</button>' +
+            '<div class="my-actions"><button class="mini-btn prom">Promote</button><button class="mini-btn copy">Copy link</button>' +
       '<button class="mini-btn cov">Change cover</button>' +
       '<button class="mini-btn del">Delete</button></div>';
 
     row.querySelector('.copy').addEventListener('click', () => copyLink(s.id));
+        row.querySelector('.prom').addEventListener('click', () => {
+      location.href = 'packages.html?song=' + s.id + '&title=' + encodeURIComponent(s.title);
+    });
     row.querySelector('.cov').addEventListener('click', () => changeCover(s));
     row.querySelector('.del').addEventListener('click', () => deleteSong(s, row));
     box.appendChild(row);

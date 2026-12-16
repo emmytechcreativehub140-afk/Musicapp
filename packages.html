@@ -49,8 +49,8 @@
     <h1>Promote your <span>song</span></h1>
     <p class="sub">Pick a package. We list your song, feature it, and share it to reach more listeners.</p>
 
-    <label class="field pk-link">Your song link (optional, it will be added to your WhatsApp order)
-      <input type="url" id="songLink" placeholder="https://audiomack.com/artist/song/song-name">
+    <label class="field pk-link">Your SoundBoost song link (filled in for you when you tap Promote)
+      <input type="url" id="songLink" placeholder="Paste your SoundBoost song link">
     </label>
 
     <div id="packages"></div>
@@ -114,6 +114,7 @@
     function order(p) {
       var link = document.getElementById('songLink').value.trim();
       var msg = 'Hello, I want the "' + p.name + '" package (' + CURRENCY + p.price + ' / ' + p.period + ') on SoundBoost.';
+          if (window.CHOSEN_TITLE) msg += ' Song: "' + window.CHOSEN_TITLE + '".';
       if (link) msg += ' My song link: ' + link;
       window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
     }
@@ -139,6 +140,21 @@
       } catch (e) {}
       render(list);
     }
+        // Coming from My Songs or the upload page: fill in the song
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var id = q.get('song');
+      if (!id || !/^\d+$/.test(id)) return;
+      var title = q.get('title') || 'your song';
+      window.CHOSEN_TITLE = title;
+      var base = location.href.split('?')[0].replace(/packages\.html$/, '');
+      document.getElementById('songLink').value = base + '?song=' + id;
+      var note = document.createElement('div');
+      note.style.cssText = 'background:#161616;border:1px solid #1ed760;color:#1ed760;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-weight:700;';
+      note.textContent = 'Promoting: ' + title;
+      var wrap = document.querySelector('.pk-wrap');
+      wrap.insertBefore(note, wrap.querySelector('.pk-link'));
+    })();
     start();
   </script>
 </body>

@@ -125,9 +125,9 @@ $('submitBtn').addEventListener('click', async () => {
       audio_url: audioUrl,
       cover_url: coverUrl,
       color: colors[Math.floor(Math.random() * colors.length)]
-    });
+        }).select('id').single();
     if (ins.error) throw ins.error;
-
+    $('promoteNow').href = 'packages.html?song=' + ins.data.id + '&title=' + encodeURIComponent(title);
     clearInterval(timer);
     $('uploadFill').style.width = '100%';
     setTimeout(() => {
