@@ -49,7 +49,7 @@ function handleCover(file) {
 
 // ===== Audio preview =====
 function handleAudio(file) {
-  if (!file.type.startsWith('audio/')) { showError('Please choose an audio file.'); return; }
+   if (!isAudioFile(file)) { showError('Please choose an audio file (MP3, M4A or WAV).'); return; }
   audioFile = file;
   const mb = (file.size / 1024 / 1024).toFixed(1);
   $('audioText').innerHTML = '<strong>' + file.name + '</strong><small>' + mb + ' MB - tap to change</small>';
@@ -102,7 +102,7 @@ $('submitBtn').addEventListener('click', async () => {
 
     // 1. Upload the audio file
     const audioPath = uid + '/' + stamp + '-' + safeName(audioFile.name);
-    const a = await db.storage.from('songs').upload(audioPath, audioFile, { contentType: audioFile.type });
+    const a = await db.storage.from('songs').upload(audioPath, audioFile, { contentType: audioType(audioFile) });
     if (a.error) throw a.error;
     const audioUrl = db.storage.from('songs').getPublicUrl(audioPath).data.publicUrl;
 
@@ -154,3 +154,17 @@ $('againBtn').addEventListener('click', () => {
   $('audioPreview').hidden = true;
   resetButton();
 });
+// ===== iPhone-friendly audio checks =====
+function isAudioFile(file) {
+  if (file.type && file.type.startsWith('audio/')) return true;
+  return /\.(mp3|m4a|aac|wav|ogg|flac|mp4)$/i.test(file.name || '');
+}
+function audioType(file) {
+  if (file.type && file.type.startsWith('audio/')) return file.type;
+  const n = (file.name || '').toLowerCase();
+  if (n.endsWith('.mp3')) return 'audio/mpeg';
+  if (n.endsWith('.wav')) return 'audio/wav';
+  if (n.endsWith('.ogg')) return 'audio/ogg';
+  if (n.endsWith('.flac')) return 'audio/flac';
+  return 'audio/mp4';
+}

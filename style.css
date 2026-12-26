@@ -321,3 +321,12 @@ body.noscroll { overflow: hidden; }
 .fp-controls { gap: 2px; }
 .fp-controls .ctrl { padding: 6px 7px; }
 .fp-controls .ctrl.skip { font-size: 0.85rem; font-weight: 800; }
+/* ===== Works on all phones ===== */
+html { -webkit-text-size-adjust: 100%; }
+button { touch-action: manipulation; font-family: inherit; }
+input, select, textarea { font-size: 16px; font-family: inherit; }
+.topbar { -webkit-backdrop-filter: blur(12px); }
+.player { -webkit-backdrop-filter: blur(14px); padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+.full-player { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.sheet-panel { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.toast { bottom: calc(120px + env(safe-area-inset-bottom)); }
