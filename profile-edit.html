@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Edit profile - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <style>
+    .pe { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .pe .pic { width: 90px; height: 90px; border-radius: 50%; background: var(--green); color: #000; font-size: 2.2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; flex-shrink: 0; }
+    textarea.bio { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #2c2c2c; background: #0f0f0f; color: var(--text); font: inherit; margin-top: 6px; outline: none; }
+    textarea.bio:focus { border-color: var(--green); }
+    .okmsg { color: var(--green); font-size: 0.9rem; min-height: 20px; margin-bottom: 8px; }
+    .counter { color: var(--muted); font-size: 0.75rem; text-align: right; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="mysongs.html">&#8592; My Songs</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="upload-wrap">
+    <section class="upload-card">
+      <h1>My <span>profile</span></h1>
+      <p class="sub">Tell people who you are. Your songs appear under your profile, and people can search for you.</p>
+
+      <div class="pe">
+        <div class="pic" id="pic">?</div>
+        <div>
+          <button class="btn btn-ghost" id="photoBtn" type="button">Choose photo</button>
+          <input type="file" id="photoInput" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <label class="field">Your name or stage name
+        <input type="text" id="pName" maxlength="60" placeholder="e.g. Tobi Wave">
+      </label>
+
+      <label class="field">About you and your music
+        <textarea class="bio" id="pBio" rows="6" maxlength="600" placeholder="Tell people about your music, your style, and what you are working on."></textarea>
+      </label>
+      <div class="counter" id="counter">0 / 600</div>
+
+      <label class="field">Your link (optional)
+        <input type="url" id="pLink" placeholder="https://instagram.com/yourname">
+      </label>
+
+      <p class="error" id="error"></p>
+      <p class="okmsg" id="ok"></p>
+      <button class="btn btn-green btn-big full" id="saveBtn">Save profile</button>
+      <a class="btn btn-ghost btn-big full" id="viewBtn" href="#" style="display:none;text-align:center;text-decoration:none;margin-top:10px;box-sizing:border-box">View my public profile</a>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="profile-edit.js"></script>
+</body>
+</html>

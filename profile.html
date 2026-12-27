@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Profile - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <style>
+    .wrap { max-width: 520px; margin: 0 auto; padding: 22px 14px 70px; }
+    .head { text-align: center; margin-bottom: 18px; }
+    .avatar { width: 104px; height: 104px; border-radius: 50%; margin: 0 auto 14px; background: var(--green); color: #000; font-size: 2.8rem; font-weight: 800; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; }
+    .head h1 { font-size: 1.6rem; margin-bottom: 8px; }
+    .bio { color: #d0d0d0; font-size: 0.92rem; line-height: 1.6; margin: 0 auto 10px; max-width: 440px; white-space: pre-wrap; }
+    .plink { color: var(--green); font-weight: 700; font-size: 0.9rem; word-break: break-all; }
+    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+    .actions .btn { text-decoration: none; }
+    .count { color: var(--muted); font-size: 0.85rem; text-align: center; margin: 6px 0 18px; }
+    h2.rel { font-size: 1.1rem; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="index.html">&#8592; Home</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="wrap">
+    <div class="head">
+      <div class="avatar" id="avatar">?</div>
+      <h1 id="pname">Artist</h1>
+      <p class="bio" id="bio"></p>
+      <a class="plink" id="plink" style="display:none" target="_blank" rel="noopener"></a>
+      <div class="actions">
+        <button class="btn btn-ghost" id="shareBtn">Share profile</button>
+        <a class="btn btn-green" id="editBtn" href="profile-edit.html" style="display:none">Edit my profile</a>
+      </div>
+    </div>
+
+    <div class="count" id="count"></div>
+    <h2 class="rel">Releases</h2>
+    <div class="release-list" id="list"></div>
+    <p class="msg" id="msg" style="color:#ff5a6e;font-size:0.85rem"></p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>

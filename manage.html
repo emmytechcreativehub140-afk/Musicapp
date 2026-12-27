@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Manage song - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <style>
+    .wrap { max-width: 520px; margin: 0 auto; padding: 22px 14px 70px; }
+    .wrap h1 { font-size: 1.6rem; margin-bottom: 4px; }
+    .wrap h1 span { color: var(--green); }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; line-height: 1.5; }
+    .scard { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .scard .cv { width: 84px; height: 84px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+    .scard h2 { font-size: 1.1rem; margin-bottom: 4px; }
+    .scard small { display: block; color: var(--muted); font-size: 0.78rem; line-height: 1.5; word-break: break-word; }
+    .box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .box h3 { font-size: 1rem; margin-bottom: 10px; }
+    .box select { width: 100%; margin-top: 6px; padding: 13px 14px; border-radius: 12px; border: 1px solid #2c2c2c; background: #0f0f0f; color: var(--text); font-size: 1rem; }
+    .row3 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .mb { border: none; border-radius: 20px; padding: 10px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer; background: rgba(255,255,255,0.1); color: var(--text); text-decoration: none; display: inline-block; }
+    .mb.green { background: var(--green); color: #000; }
+    .mb.del { color: #ff5a6e; }
+    .ord { background: #0f0f0f; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .ord b { color: var(--green); }
+    .ord small { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 3px; }
+    .after { background: rgba(30,215,96,0.12); border: 1px solid var(--green); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .after p { font-size: 0.9rem; line-height: 1.5; margin-bottom: 8px; }
+    .ok { color: var(--green); font-size: 0.88rem; min-height: 18px; margin-top: 8px; }
+    .err { color: #ff5a6e; font-size: 0.88rem; min-height: 18px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="admin.html">&#8592; Dashboard</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="wrap">
+    <!-- Shown when you are not logged in -->
+    <div id="gate" style="display:none">
+      <h1>Owner <span>page</span></h1>
+      <p class="sub">This page is for the owner of SoundBoost. If you only want to listen to the song, open it below.</p>
+      <div class="row3">
+        <a class="mb green" id="gateLogin" href="login.html">Owner login</a>
+        <a class="mb" id="gateSong" href="index.html">Open the song</a>
+      </div>
+    </div>
+
+    <div id="main" style="display:none">
+      <h1>Manage <span>song</span></h1>
+      <p class="sub">Someone asked for promotion. Do everything for this song here.</p>
+
+      <div class="scard" id="scard"></div>
+
+      <div class="after" id="after" style="display:none"></div>
+
+      <div class="box">
+        <h3>What the artist wants</h3>
+        <label class="field">Package
+          <select id="pkgSel"></select>
+        </label>
+        <label class="field">Amount (naira)
+          <input type="number" id="cAmt" inputmode="decimal">
+        </label>
+        <label class="field">Customer name
+          <input type="text" id="cName">
+        </label>
+        <label class="field">Customer WhatsApp number (optional)
+          <input type="tel" id="cPhone" inputmode="tel" placeholder="e.g. 08012345678">
+        </label>
+        <label class="field">Note (optional)
+          <input type="text" id="cNote" placeholder="e.g. paid by transfer">
+        </label>
+        <div class="row3">
+          <button class="mb green" id="paidBtn">Mark PAID</button>
+          <button class="mb" id="pendingBtn">Save as waiting for payment</button>
+        </div>
+        <div class="ok" id="ok"></div>
+        <div class="err" id="err"></div>
+      </div>
+
+      <div class="box" id="ordersBox" style="display:none">
+        <h3>Orders for this song</h3>
+        <div id="orders"></div>
+      </div>
+
+      <div class="box">
+        <h3>Song controls</h3>
+        <div class="row3">
+          <a class="mb" id="openSong" href="index.html">Open song</a>
+          <button class="mb" id="copyBtn">Copy link</button>
+          <button class="mb" id="hideBtn">Hide song</button>
+          <button class="mb" id="unfeatBtn" style="display:none">Stop featuring</button>
+          <button class="mb del" id="delBtn">Delete song</button>
+        </div>
+      </div>
+    </div>
+    <p class="err" id="msg"></p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="manage.js"></script>
+</body>
+</html>

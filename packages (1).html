@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Promote with us - SoundBoost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="upload.css">
+  <style>
+    .pk-wrap { max-width: 520px; margin: 0 auto; padding: 22px 14px 60px; }
+    .pk-wrap h1 { font-size: 1.7rem; margin-bottom: 6px; }
+    .pk-wrap h1 span { color: var(--green); }
+    .pk-wrap .sub { color: var(--muted); margin-bottom: 20px; }
+    .pk-link { margin-bottom: 20px; }
+    .pk-card {
+      position: relative; background: var(--card); border-radius: 18px; padding: 22px 18px;
+      margin-bottom: 16px; border: 1px solid #222; opacity: 0;
+      animation: cardUp 0.7s var(--ease) forwards;
+      transition: transform 0.35s var(--ease), border-color 0.3s;
+    }
+    .pk-card:hover { transform: translateY(-4px); border-color: var(--green); }
+    .pk-card.best { border-color: var(--green); }
+    .pk-tag {
+      position: absolute; top: -11px; right: 16px; background: var(--green); color: #000;
+      font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      padding: 5px 10px; border-radius: 20px;
+    }
+    .pk-card h2 { font-size: 1.15rem; margin-bottom: 4px; }
+    .pk-price { color: var(--green); font-size: 1.6rem; font-weight: 800; margin-bottom: 12px; }
+    .pk-price small { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+    .pk-card ul { list-style: none; margin-bottom: 18px; }
+    .pk-card li { color: #d6d6d6; font-size: 0.9rem; padding: 6px 0 6px 24px; position: relative; }
+    .pk-card li::before { content: '\2713'; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+    .pk-card .btn { width: 100%; }
+    .steps { background: var(--card); border-radius: 16px; padding: 18px; margin: 24px 0 16px; }
+    .steps h3 { margin-bottom: 10px; }
+    .steps ol { padding-left: 20px; color: #d6d6d6; font-size: 0.9rem; line-height: 1.7; }
+    .note { color: var(--muted); font-size: 0.78rem; text-align: center; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="back" href="index.html">&#8592; Home</a>
+    <div class="logo">Sound<span>Boost</span></div>
+  </header>
+
+  <main class="pk-wrap">
+    <h1>Promote your <span>song</span></h1>
+    <p class="sub">Pick a package. We list your song, feature it, and share it to reach more listeners.</p>
+
+    <label class="field pk-link">Your SoundBoost song link (filled in for you when you tap Promote)
+      <input type="url" id="songLink" placeholder="Paste your SoundBoost song link">
+    </label>
+
+    <div id="packages"></div>
+
+    <div class="steps">
+      <h3>How it works</h3>
+      <ol>
+        <li>Choose a package.</li>
+        <li>Pay online, or order on WhatsApp and pay by transfer.</li>
+        <li>Your song goes live and we share it.</li>
+      </ol>
+    </div>
+
+    <p class="note">We promote your song to reach more listeners. We do not guarantee a number of plays or streams.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    var WHATSAPP = '2348105157514';   // your number: country code first, no + and no spaces
+    var CURRENCY = '\u20A6';          // the naira sign
+
+    // Backup list. It is only used if the database cannot be reached.
+    var BACKUP = [
+      { name: 'Basic Listing', price: '2,000', period: 'one time', best: false, payLink: '',
+        features: ['Your song listed on SoundBoost', 'Your own shareable song link', 'Shared once on our WhatsApp Status'] },
+      { name: 'Featured', price: '5,000', period: '7 days', best: true, payLink: '',
+        features: ['Featured section at the top of the home page', 'Shared on WhatsApp Status and groups', 'Shared on our social pages', 'Ready caption for your own posts'] },
+      { name: 'Premium', price: '10,000', period: '14 days', best: false, payLink: '',
+        features: ['Featured at the top for 14 days', 'Shared every day for a week', 'Shared on WhatsApp, Facebook, X and Telegram', 'Custom caption written for your song'] }
+    ];
+
+    function esc(t) {
+      return String(t).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    function render(list) {
+      var box = document.getElementById('packages');
+      box.innerHTML = '';
+      list.forEach(function (p, i) {
+        var card = document.createElement('div');
+        card.className = 'pk-card' + (p.best ? ' best' : '');
+        card.style.animationDelay = (i * 0.12) + 's';
+        card.innerHTML =
+          (p.best ? '<span class="pk-tag">Most popular</span>' : '') +
+          '<h2>' + esc(p.name) + '</h2>' +
+          '<div class="pk-price">' + CURRENCY + esc(p.price) + ' <small>/ ' + esc(p.period) + '</small></div>' +
+          '<ul>' + p.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+          (p.payLink ? '<button class="btn btn-green btn-big pay">Pay online</button>' : '') +
+          '<button class="btn ' + (p.payLink ? 'btn-ghost' : 'btn-green') + ' btn-big wa" style="' + (p.payLink ? 'margin-top:10px' : '') + '">Order on WhatsApp</button>';
+        card.querySelector('.wa').addEventListener('click', function () { order(p); });
+        var payBtn = card.querySelector('.pay');
+        if (payBtn) payBtn.addEventListener('click', function () { window.open(p.payLink, '_blank', 'noopener'); });
+        box.appendChild(card);
+      });
+    }
+
+    // The message goes to the owner's WhatsApp. The link inside it opens the owner's
+    // Manage page for the owner, and the song page for anyone else.
+    function order(p) {
+      var link = document.getElementById('songLink').value.trim();
+      var msg = 'Hello, I want the "' + p.name + '" package (' + CURRENCY + p.price + ' / ' + p.period + ') on SoundBoost.';
+      if (window.CHOSEN_TITLE) msg += ' Song: "' + window.CHOSEN_TITLE + '".';
+      if (window.CHOSEN_ID) {
+        var base = location.href.split('?')[0].replace(/packages\.html$/, '');
+        msg += ' My song: ' + base + 'manage.html?song=' + window.CHOSEN_ID + '&pkg=' + encodeURIComponent(p.name);
+      } else if (link) {
+        msg += ' My song link: ' + link;
+      }
+      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    // Coming from My Songs or the upload page: fill in the song
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var id = q.get('song');
+      if (!id || !/^\d+$/.test(id)) return;
+      var title = q.get('title') || 'your song';
+      window.CHOSEN_TITLE = title;
+      window.CHOSEN_ID = id;
+      var base = location.href.split('?')[0].replace(/packages\.html$/, '');
+      document.getElementById('songLink').value = base + 'index.html?song=' + id;
+      var note = document.createElement('div');
+      note.style.cssText = 'background:#161616;border:1px solid #1ed760;color:#1ed760;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-weight:700;';
+      note.textContent = 'Promoting: ' + title;
+      var wrap = document.querySelector('.pk-wrap');
+      wrap.insertBefore(note, wrap.querySelector('.pk-link'));
+    })();
+
+    async function start() {
+      var list = BACKUP;
+      try {
+        if (typeof db !== 'undefined' && db) {
+          var r = await db.from('packages').select('*').eq('active', true).order('sort', { ascending: true });
+          if (!r.error && r.data && r.data.length) {
+            list = r.data.map(function (x) {
+              return {
+                name: x.name,
+                price: Number(x.price).toLocaleString('en-US'),
+                period: x.period || '',
+                best: !!x.best,
+                payLink: /^https:\/\//i.test(x.pay_link || '') ? x.pay_link : '',
+                features: String(x.features || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean)
+              };
+            });
+          }
+        }
+      } catch (e) {}
+      render(list);
+    }
+    start();
+  </script>
+</body>
+</html>
