@@ -1,6 +1,8 @@
 // SoundBoost extras: All Songs list, Save offline, profile links, owner Manage button.
 // Loaded after script.js, so it can use the same songs and functions.
 (function () {
+  if (window.__sbExtras) return;
+  window.__sbExtras = true;
   var $id = function (id) { return document.getElementById(id); };
 
   // ===== Footer links =====
@@ -172,6 +174,152 @@
     db.rpc('is_admin').then(function (r) { isOwner = r.data === true; refreshManageBtn(); }, function () {});
   }
 
+  // ===== Menu: one place for everything (the three dots at the top right) =====
+  var menuCss = document.createElement('style');
+  menuCss.textContent =
+    '#loginBtn,#mySongsBtn,#promoteBtn,#uploadBtn{display:none !important}' +
+    '.top-actions{width:auto !important;margin-left:auto !important;flex:0 0 auto !important}' +
+    '.sbm-btn{width:46px;height:46px;border-radius:50%;border:1px solid #3a3a3a;background:transparent;color:#fff;font-size:1.6rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .3s,transform .25s}' +
+    '.sbm-btn:hover{border-color:#1ed760}.sbm-btn:active{transform:scale(.92)}' +
+    '.sbm-overlay{position:fixed;inset:0;z-index:170;background:rgba(0,0,0,.65);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}' +
+    '.sbm-overlay.open{opacity:1;visibility:visible}' +
+    '.sbm-panel{position:fixed;top:0;right:0;bottom:0;z-index:180;width:min(86vw,340px);background:#121212;border-left:1px solid #262626;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .45s cubic-bezier(.22,1,.36,1);padding-top:env(safe-area-inset-top)}' +
+    '.sbm-panel.open{transform:none}' +
+    '.sbm-head{display:flex;align-items:center;gap:12px;padding:18px 16px 14px;border-bottom:1px solid #222}' +
+    '.sbm-av{width:48px;height:48px;border-radius:50%;background:#1ed760;color:#000;font-weight:800;font-size:1.3rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
+    '.sbm-who{flex:1;min-width:0}.sbm-who b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.sbm-who small{display:block;color:#a0a0a0;font-size:.75rem;margin-top:2px}' +
+    '.sbm-x{width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:.95rem}' +
+    '.sbm-body{flex:1;overflow-y:auto;padding:6px 10px calc(24px + env(safe-area-inset-bottom))}' +
+    '.sbm-sec{color:#7a7a7a;font-size:.7rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:16px 8px 6px}' +
+    '.sbm-item{display:flex;align-items:center;gap:14px;width:100%;border:none;background:transparent;color:#fff;font-size:.95rem;font-weight:600;padding:13px 8px;border-radius:12px;cursor:pointer;text-align:left;transition:background .25s}' +
+    '.sbm-item:hover,.sbm-item:active{background:rgba(255,255,255,.07)}' +
+    '.sbm-ic{width:30px;text-align:center;font-size:1.2rem;flex-shrink:0}' +
+    '.sbm-item.green{color:#1ed760}.sbm-item.red{color:#ff5a6e}' +
+    '.sbm-login{width:100%;margin:12px 0 4px}';
+  document.head.appendChild(menuCss);
+
+  var menuBtn = document.createElement('button');
+  menuBtn.className = 'sbm-btn';
+  menuBtn.setAttribute('aria-label', 'Open menu');
+  menuBtn.innerHTML = '&#8942;';
+  $id('uploadBtn').parentNode.appendChild(menuBtn);
+
+  var overlay = document.createElement('div');
+  overlay.className = 'sbm-overlay';
+  var panel = document.createElement('aside');
+  panel.className = 'sbm-panel';
+  panel.innerHTML =
+    '<div class="sbm-head"><div class="sbm-av" id="sbmAv">&#128100;</div>' +
+    '<div class="sbm-who"><b id="sbmName">Welcome to SoundBoost</b><small id="sbmSub">You are not logged in</small></div>' +
+    '<button class="sbm-x" id="sbmX" aria-label="Close menu">&#10005;</button></div>' +
+    '<div class="sbm-body" id="sbmBody"></div>';
+  document.body.appendChild(overlay);
+  document.body.appendChild(panel);
+
+  function mSection(title) {
+    var d = document.createElement('div');
+    d.className = 'sbm-sec';
+    d.textContent = title;
+    return d;
+  }
+  function mRow(icon, label, fn, cls) {
+    var b = document.createElement('button');
+    b.className = 'sbm-item' + (cls ? ' ' + cls : '');
+    b.innerHTML = '<span class="sbm-ic">' + icon + '</span><span>' + label + '</span>';
+    b.addEventListener('click', function () { closeMenu(); fn(); });
+    return b;
+  }
+  function go(href) { return function () { location.href = href; }; }
+  function clickBtn(id) { return function () { var b = $id(id); if (b) b.click(); }; }
+
+  function installApp() {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua);
+    var standalone = window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (standalone) { toast('SoundBoost is already installed'); return; }
+    if (typeof installBtn !== 'undefined' && installBtn && installBtn.style.display !== 'none') { installBtn.click(); return; }
+    if (isIOS) { alert('Tap the Share button in Safari, then tap Add to Home Screen.'); return; }
+    alert('Open your browser menu and tap Install app, or Add to Home screen.');
+  }
+
+  function buildMenu() {
+    var body = $id('sbmBody');
+    body.innerHTML = '';
+    var logged = (typeof loggedIn !== 'undefined' && loggedIn);
+
+    if (!logged) {
+      var lb = document.createElement('button');
+      lb.className = 'btn btn-green btn-big sbm-login';
+      lb.textContent = 'Login or sign up';
+      lb.addEventListener('click', function () { closeMenu(); clickBtn('loginBtn')(); });
+      body.appendChild(lb);
+    }
+
+    body.appendChild(mSection('My account'));
+    body.appendChild(mRow('&#128100;', 'My Profile', go('profile-edit.html')));
+    body.appendChild(mRow('&#127925;', 'My Songs', clickBtn('mySongsBtn')));
+    body.appendChild(mRow('&#11014;&#65039;', 'Upload a song', clickBtn('uploadBtn')));
+    body.appendChild(mRow('&#128226;', 'Promote my song', clickBtn('promoteBtn'), 'green'));
+
+    body.appendChild(mSection('Listen'));
+    body.appendChild(mRow('&#127911;', 'Library', go('library.html')));
+    body.appendChild(mRow('&#128229;', 'My Downloads', go('downloads.html')));
+    body.appendChild(mRow('&#128176;', 'Packages and prices', go('packages.html')));
+
+    if (isOwner) {
+      body.appendChild(mSection('Owner'));
+      body.appendChild(mRow('&#128202;', 'Owner dashboard', go('admin.html'), 'green'));
+      body.appendChild(mRow('&#128221;', 'Orders', go('orders.html')));
+      body.appendChild(mRow('&#128737;&#65039;', 'Moderation', go('moderation.html')));
+    }
+
+    body.appendChild(mSection('Settings and help'));
+    body.appendChild(mRow('&#128241;', 'Install SoundBoost app', installApp));
+    body.appendChild(mRow('&#9993;&#65039;', 'Contact us', go('legal.html#contact')));
+    body.appendChild(mRow('&#128196;', 'Terms of use', go('legal.html#terms')));
+    body.appendChild(mRow('&#128274;', 'Privacy policy', go('legal.html#privacy')));
+
+    if (logged) {
+      body.appendChild(mSection('Account'));
+      body.appendChild(mRow('&#128682;', 'Log out', clickBtn('loginBtn'), 'red'));
+    }
+  }
+
+  function fillHeader() {
+    var av = $id('sbmAv'), nm = $id('sbmName'), sb = $id('sbmSub');
+    av.textContent = '\uD83D\uDC64';
+    nm.textContent = 'Welcome to SoundBoost';
+    sb.textContent = 'Log in to upload and promote your songs';
+    if (typeof db === 'undefined' || !db) return;
+    db.auth.getSession().then(function (r) {
+      var s = r.data && r.data.session;
+      if (s && s.user && s.user.email) {
+        av.textContent = s.user.email.charAt(0).toUpperCase();
+        nm.textContent = s.user.email;
+        sb.textContent = isOwner ? 'Owner account' : 'Logged in';
+      }
+    }, function () {});
+  }
+
+  function openMenu() {
+    buildMenu();
+    fillHeader();
+    overlay.classList.add('open');
+    panel.classList.add('open');
+    document.body.classList.add('noscroll');
+  }
+  function closeMenu() {
+    overlay.classList.remove('open');
+    panel.classList.remove('open');
+    document.body.classList.remove('noscroll');
+  }
+  menuBtn.addEventListener('click', openMenu);
+  overlay.addEventListener('click', closeMenu);
+  $id('sbmX').addEventListener('click', closeMenu);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
   // ===== Keep the buttons in step with the chosen song =====
   var _select = selectSong;
   selectSong = function (index) {
@@ -180,4 +328,11 @@
     refreshOffBtn();
     refreshManageBtn();
   };
+
+  // If this file loaded after the songs were already drawn, draw them again
+  if (typeof songs !== 'undefined' && songs.length) {
+    renderReleases();
+    renderArtists();
+    refreshLikes();
+  }
 })();

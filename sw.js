@@ -1,9 +1,16 @@
-// Lets the browser install the app. Newest files are always tried first.
-const CACHE = 'soundboost-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'script.js', 'config.js', 'icon-192.png', 'icon-512.png'];
+// SoundBoost service worker: lets the app install and open offline.
+// It tries the network first, so updates show quickly. Saved songs are kept in
+// IndexedDB by offline.js, and My Downloads works without internet.
+const CACHE = 'soundboost-v2';
+const SHELL = [
+  './', 'index.html', 'style.css', 'upload.css', 'script.js', 'extras.js', 'offline.js',
+  'config.js', 'downloads.html', 'downloads.js', 'library.html', 'library.js',
+  'icon-192.png', 'icon-512.png'
+];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
+  // Cache each file on its own, so one missing file does not stop the rest
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))));
   self.skipWaiting();
 });
 
@@ -30,6 +37,6 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match('index.html')))
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('index.html')))
   );
 });
